@@ -5,7 +5,9 @@ services:
     build:
       context: .
       dockerfile: dockerfile
-    image: ghcr.io/kercre123/wire-pod:main
+    # Our own name: this image is built locally from this fork. Under upstream's name, a
+    # `docker compose pull` would silently swap it for the stock image (no BLE support).
+    image: wire-pod-xillez:main
     restart: unless-stopped
     network_mode: host
     cap_add:

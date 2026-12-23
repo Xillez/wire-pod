@@ -42,3 +42,6 @@
 /whisper.cpp
 .DS_Store
 /chipper/openaiChats.json
+
+# Firmware images served on the LAN (mounted by compose.yaml) - large, not source.
+chipper/webroot/vector-ota/
