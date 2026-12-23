@@ -22,6 +22,13 @@ upstream, unchanged.
   latest `RobotState` (moving, animating, picked up, on charger...) and whether he is
   listening after "Hey Vector". Its own event stream, opened on first request and closed after
   60 s without one; wire-pod's stimulation stream is untouched.
+- **`tools/eventcheck`**: a standalone test client, not part of the server. It talks to
+  Vector's gateway with the stock SDK protos and prints fields they don't know (unknown
+  fields), to check that our WireOS fork's new fields get through. It reads the address and
+  token from `botSdkInfo.json` and never prints the token. On the Pi, cross-build it
+  (`CGO_ENABLED=0 GOARCH=arm64 go build ./tools/eventcheck`) and run it in the wire-pod image
+  with `--entrypoint`, mounting the data volume read-only:
+  `eventcheck -info /data/chipper/jdocs/botSdkInfo.json battery|stream [-white|-black list]`.
 
 Changes to upstream files are kept to small hooks (`server.go`), so merges stay easy.
 
