@@ -10,6 +10,15 @@ upstream, unchanged.
   (`inbuiltble` build tag, NET_ADMIN/NET_RAW), and a read-only mount serving firmware images.
 - **Image name** `wire-pod-xillez:main`, built locally - so a `docker compose pull` cannot
   replace it with the stock image.
+- **`say_text` that works** (`sdkapp/controlled.go`): takes behaviour control, waits for
+  Vector to grant it, speaks, releases - and reports Vector's real answer. Upstream sends
+  SayText without control (Vector ignores it) and always answers `success`. If control is
+  already held (the Control page takes it while open), it speaks without touching that hold.
+- **Cube endpoints** (`sdkapp/cubes.go`): `cubes_available`, `connect_cube`,
+  `disconnect_cube`, `forget_cube`, `set_preferred_cube?factory_id=`, `flash_cube_lights`.
+  Vector's API has them; upstream exposes none over HTTP.
+
+Changes to upstream files are kept to small hooks (`server.go`), so merges stay easy.
 
 ## Following upstream
 
