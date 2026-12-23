@@ -54,6 +54,11 @@ func SdkapiHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	robot := robotObj.Vector
 	ctx := robotObj.Ctx
+	// Fork addition: cube endpoints, see cubes.go.
+	if isCubePath(r.URL.Path) {
+		handleCube(w, r, robotObj)
+		return
+	}
 	switch {
 	default:
 		http.Error(w, "not found", http.StatusNotFound)
@@ -301,14 +306,15 @@ func SdkapiHandler(w http.ResponseWriter, r *http.Request) {
 			fmt.Fprint(w, "error: text is too long")
 			return
 		}
-		robot.Conn.SayText(
-			ctx,
-			&vectorpb.SayTextRequest{
-				DurationScalar: 1,
-				UseVectorVoice: true,
-				Text:           r.FormValue("text"),
-			},
-		)
+		// Fork change: hold behaviour control while speaking and report Vector's real
+		// answer (controlled.go). Upstream sends SayText without control - Vector ignores
+		// it - and always answers "success".
+		sayCtx, cancel := context.WithTimeout(ctx, 60*time.Second)
+		defer cancel()
+		if err := sayText(sayCtx, robotObj, r.FormValue("text")); err != nil {
+			fmt.Fprint(w, "error: "+err.Error())
+			return
+		}
 		fmt.Fprintf(w, "success")
 		return
 	case r.URL.Path == "/api-sdk/move_wheels":
