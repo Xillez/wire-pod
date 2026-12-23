@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/fforchino/vector-go-sdk/pkg/vectorpb"
@@ -101,12 +102,32 @@ func checkStatus(what string, s *vectorpb.ResponseStatus) error {
 	return nil
 }
 
+// Speech speed, as Vector takes it: a duration scale where 1 is normal and higher is
+// slower (2 = twice as long). Limited to a range that still sounds like speech.
+const (
+	minDurationScalar = 0.5
+	maxDurationScalar = 3.0
+)
+
+// parseDurationScalar reads the optional duration_scalar parameter: empty means normal speed.
+func parseDurationScalar(raw string) (float32, error) {
+	if raw == "" {
+		return 1, nil
+	}
+	v, err := strconv.ParseFloat(raw, 32)
+	// Written as "not within" so NaN, which fails every comparison, is rejected too.
+	if err != nil || !(v >= minDurationScalar && v <= maxDurationScalar) {
+		return 0, fmt.Errorf("duration_scalar must be a number from %g to %g", minDurationScalar, maxDurationScalar)
+	}
+	return float32(v), nil
+}
+
 // sayText makes Vector speak, holding control for the duration, and returns Vector's real
 // answer - upstream's handler discards it and always reports success.
-func sayText(ctx context.Context, robot *Robot, text string) error {
+func sayText(ctx context.Context, robot *Robot, text string, durationScalar float32) error {
 	return runWithBehaviorControl(ctx, robot, func(c context.Context) error {
 		resp, err := robot.Vector.Conn.SayText(c, &vectorpb.SayTextRequest{
-			DurationScalar: 1,
+			DurationScalar: durationScalar,
 			UseVectorVoice: true,
 			Text:           text,
 		})

@@ -309,9 +309,15 @@ func SdkapiHandler(w http.ResponseWriter, r *http.Request) {
 		// Fork change: hold behaviour control while speaking and report Vector's real
 		// answer (controlled.go). Upstream sends SayText without control - Vector ignores
 		// it - and always answers "success".
+		// Optional duration_scalar: 1 = normal speed, higher = slower (0.5-3).
+		scale, err := parseDurationScalar(r.FormValue("duration_scalar"))
+		if err != nil {
+			fmt.Fprint(w, "error: "+err.Error())
+			return
+		}
 		sayCtx, cancel := context.WithTimeout(ctx, 60*time.Second)
 		defer cancel()
-		if err := sayText(sayCtx, robotObj, r.FormValue("text")); err != nil {
+		if err := sayText(sayCtx, robotObj, r.FormValue("text"), scale); err != nil {
 			fmt.Fprint(w, "error: "+err.Error())
 			return
 		}

@@ -14,6 +14,7 @@ upstream, unchanged.
   Vector to grant it, speaks, releases - and reports Vector's real answer. Upstream sends
   SayText without control (Vector ignores it) and always answers `success`. If control is
   already held (the Control page takes it while open), it speaks without touching that hold.
+  Optional `duration_scalar` (0.5-3, 1 = normal, higher = slower) for slower speech.
 - **Cube endpoints** (`sdkapp/cubes.go`): `cubes_available`, `connect_cube`,
   `disconnect_cube`, `forget_cube`, `set_preferred_cube?factory_id=`, `flash_cube_lights`.
   Vector's API has them; upstream exposes none over HTTP.
