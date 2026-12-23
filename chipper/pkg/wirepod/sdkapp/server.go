@@ -59,6 +59,11 @@ func SdkapiHandler(w http.ResponseWriter, r *http.Request) {
 		handleCube(w, r, robotObj)
 		return
 	}
+	// Fork addition: what he's doing now, see activity.go.
+	if r.URL.Path == "/api-sdk/get_activity" {
+		activityHandler(w, r, robotObj)
+		return
+	}
 	switch {
 	default:
 		http.Error(w, "not found", http.StatusNotFound)

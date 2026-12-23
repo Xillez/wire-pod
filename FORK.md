@@ -18,6 +18,10 @@ upstream, unchanged.
 - **Cube endpoints** (`sdkapp/cubes.go`): `cubes_available`, `connect_cube`,
   `disconnect_cube`, `forget_cube`, `set_preferred_cube?factory_id=`, `flash_cube_lights`.
   Vector's API has them; upstream exposes none over HTTP.
+- **`get_activity`** (`sdkapp/activity.go`): what Vector is doing now - status flags from his
+  latest `RobotState` (moving, animating, picked up, on charger...) and whether he is
+  listening after "Hey Vector". Its own event stream, opened on first request and closed after
+  60 s without one; wire-pod's stimulation stream is untouched.
 
 Changes to upstream files are kept to small hooks (`server.go`), so merges stay easy.
 
