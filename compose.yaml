@@ -7,16 +7,17 @@ services:
       dockerfile: dockerfile
     image: ghcr.io/kercre123/wire-pod:main
     restart: unless-stopped
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
     environment:
       WIREPOD_DATA_DIR: /data
-    ports:
-      - "80:80"
-      - "443:443"
-      - "8080:8080"
-      - "8084:8084"
+      WIREPOD_USE_INBUILT_BLE: "true"
     volumes:
       - wire-pod-data:/data
       - wire-pod-images:/images
+      - ./chipper/webroot/vector-ota:/opt/wire-pod/chipper/webroot/vector-ota:ro
     healthcheck:
       test: [ "CMD", "curl", "-fsS", "http://localhost:8080/ok" ]
       interval: 30s
