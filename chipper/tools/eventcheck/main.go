@@ -45,6 +45,7 @@ func main() {
 	black := flag.String("black", "", "stream: comma-separated event blacklist")
 	runFor := flag.Duration("for", 60*time.Second, "stream: how long to listen")
 	all := flag.Bool("all", false, "stream: print every event, not just cube_battery and unknown ones")
+	status := flag.Bool("status", false, "stream: print RobotState's raw status bits whenever they change")
 	flag.Parse()
 
 	if *white != "" && *black != "" {
@@ -67,7 +68,7 @@ func main() {
 	case "battery":
 		err = battery(ctx, v)
 	case "stream":
-		err = stream(ctx, v, *white, *black, *runFor, *all)
+		err = stream(ctx, v, *white, *black, *runFor, *all, *status)
 	default:
 		err = errors.New("usage: eventcheck [flags] battery|stream")
 	}
@@ -122,7 +123,7 @@ func battery(ctx context.Context, v *vector.Vector) error {
 }
 
 // Step 2 of the FORK.md test: the CubeBattery broadcast through EventStream.
-func stream(ctx context.Context, v *vector.Vector, white, black string, runFor time.Duration, all bool) error {
+func stream(ctx context.Context, v *vector.Vector, white, black string, runFor time.Duration, all, status bool) error {
 	req := &vectorpb.EventRequest{ConnectionId: fmt.Sprintf("eventcheck-%d", time.Now().Unix())}
 	filter := "none"
 	switch {
@@ -143,6 +144,7 @@ func stream(ctx context.Context, v *vector.Vector, white, black string, runFor t
 	}
 
 	counts := map[string]int{}
+	lastStatus := int64(-1)
 	defer func() { fmt.Printf("stream: event counts %v\n", counts) }()
 	for {
 		resp, err := s.Recv()
@@ -163,6 +165,11 @@ func stream(ctx context.Context, v *vector.Vector, white, black string, runFor t
 		switch {
 		case ev.GetCubeBattery() != nil:
 			printCubeBattery(stamp+" event", ev.GetCubeBattery())
+		case status && ev.GetRobotState() != nil:
+			if st := int64(ev.GetRobotState().GetStatus()); st != lastStatus {
+				fmt.Printf("%s event: robot_state status=0x%05x\n", stamp, st)
+				lastStatus = st
+			}
 		case ev.GetEventType() == nil:
 			// A top-level event type the stock protos don't know.
 			fmt.Printf("%s event: UNKNOWN type, unknown fields: %s\n", stamp, describeUnknown(ev.ProtoReflect().GetUnknown()))

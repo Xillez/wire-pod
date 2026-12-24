@@ -50,7 +50,19 @@ var activityFlags = []struct {
 	{vectorpb.RobotStatus_ROBOT_STATUS_IS_CHARGING, "charging"},
 	{vectorpb.RobotStatus_ROBOT_STATUS_CLIFF_DETECTED, "cliff_detected"},
 	{vectorpb.RobotStatus_ROBOT_STATUS_IS_BEING_HELD, "being_held"},
+	// Sent by the engine but missing from the public proto (CLAD RobotStatusFlag values).
+	// battery_disconnected: syscon disconnected the battery on the charger after its charge
+	// window (or to cool it); he runs on charger power and the reported voltage is stale.
+	{robotStatusBatteryDisconnected, "battery_disconnected"},
+	{robotStatusBatteryOverheated, "battery_overheated"},
 }
+
+// CLAD RobotStatusFlag bits (robot/clad/src/clad/types/robotStatusAndActions.clad in
+// wire-os-victor) that the engine copies into RobotState.status but the proto doesn't name.
+const (
+	robotStatusBatteryDisconnected vectorpb.RobotStatus = 0x800
+	robotStatusBatteryOverheated   vectorpb.RobotStatus = 0x40000
+)
 
 func statusFlags(status uint32) []string {
 	flags := []string{}

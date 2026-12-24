@@ -19,7 +19,8 @@ upstream, unchanged.
   `disconnect_cube`, `forget_cube`, `set_preferred_cube?factory_id=`, `flash_cube_lights`.
   Vector's API has them; upstream exposes none over HTTP.
 - **`get_activity`** (`sdkapp/activity.go`): what Vector is doing now - status flags from his
-  latest `RobotState` (moving, animating, picked up, on charger...) and whether he is
+  latest `RobotState` (moving, animating, picked up, on charger, and the two bits the proto
+  doesn't name: `battery_disconnected` and `battery_overheated`...) and whether he is
   listening after "Hey Vector". Its own event stream, opened on first request and closed after
   60 s without one; wire-pod's stimulation stream is untouched.
 - **`tools/eventcheck`**: a standalone test client, not part of the server. It talks to
